@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER-X 2077 // Next-Gen Neural Interface</title>
+    <style>
+        /* --- SYSTEM DESIGN TOKENS & RESET --- */
+        :root {
+            --bg-base: #03030e;
+            --bg-surface: rgba(10, 10, 25, 0.5);
+            --neon-blue: #00f0ff;
+            --neon-purple: #bd00ff;
+            --text-main: #e2e8f0;
+            --text-muted: #718096;
+            --font-cyber: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --glow-blue: 0 0 12px rgba(0, 240, 255, 0.6);
+            --glow-purple: 0 0 12px rgba(189, 0, 255, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-cyber);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- INTERACTIVE CANVAS BACKGROUND --- */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- NAVIGATION UTILITIES --- */
+        .cyber-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 25px;
+            background: rgba(3, 3, 14, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #fff;
+            text-shadow: var(--glow-blue);
+            text-decoration: none;
+        }
+
+        .nav-logo span {
+            color: var(--neon-purple);
+            text-shadow: var(--glow-purple);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-blue);
+            box-shadow: var(--glow-blue);
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: var(--neon-blue);
+            text-shadow: var(--glow-blue);
+        }
+
+        /* --- CORE CONTAINERS & SECTIONS --- */
+        .section-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px;
+        }
+
+        /* --- HERO COMPONENT --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 120px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            width: 100%;
+            align-items: center;
+        }
+
+        @media (min-width: 992px) {
+            .hero-grid { grid-template-columns: 1.2fr 0.8fr; }
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .text-gradient {
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 35px;
+            line-height: 1.6;
+            max-width: 550px;
+        }
+
+        /* FUTURISTIC BUTTON CONTAINER */
+        .btn-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .btn-cyber {
+            padding: 15px 35px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: 0.3s;
+            position: relative;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: transparent;
+            color: #fff;
+            border: 2px solid var(--neon-blue);
+            box-shadow: inset 0 0 8px rgba(0, 240, 255, 0.2), var(--glow-blue);
+        }
+
+        .btn-primary:hover {
+            background: var(--neon-blue);
+            color: var(--bg-base);
+            box-shadow: 0 0 25px var(--neon-blue);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #fff;
+            border: 2px solid var(--neon-purple);
+            box-shadow: inset 0 0 8px rgba(189, 0, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neon-purple);
+            box-shadow: 0 0 25px var(--neon-purple);
+        }
+
+        /* HERO ILLUSTRATION (SVG ROBOT CYBORG) */
+        .hero-graphic {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .cyber-robot {
+            width: 100%;
+            max-width: 420px;
+            filter: drop-shadow(0 0 30px rgba(0, 240, 255, 0.25));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* --- GLASSMORPHISM CARD DEFINITIONS --- */
+        .glass-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 35px;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,240,255,0.05) 0%, rgba(189,0,255,0.05) 100%);
+            opacity: 0;
+            transition: 0.4s;
+            z-index: 0;
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(0, 240, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.1);
+        }
+
+        /* --- ABOUT SECTION COMPONENT --- */
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .about-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .about-text p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+        }
+
+        /* --- FEATURES CONTAINER (4 CARDS) --- */
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 576px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 992px) { .features-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- STATISTICS SECTION --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: var(--glow-blue);
+            margin-bottom: 10px;
+        }
+
+        .stat-card:nth-child(even) .stat-number {
+            text-shadow: var(--glow-purple);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* --- FORM CONTROL & CONTACT SECTION --- */
+        .contact-layout {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            color: var(--neon-blue);
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            padding: 15px;
+            color: #fff;
+            font-family: var(--font-cyber);
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: var(--glow-blue), inset 0 0 8px rgba(0, 240, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 130px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-family: var(--font-cyber);
+        }
+
+        /* --- RESPONSIVE MOBILE NAVIGATION --- */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none; /* Keeps simple native UI fluid clean for single page apps layout */
+            }
+            .hero-content h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <nav class="cyber-nav">
+        <a href="#" class="nav-logo">CYBER<span>-X</span></a>
+        <div class="nav-links">
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#stats">Network</a>
+            <a href="#contact">Terminal</a>
+        </div>
+    </nav>
+
+    <header class="section-container hero">
+        <div class="hero-grid">
+            <div class="hero-content">
+                <h1>The Future of <br><span class="text-gradient">Neural Interfaces</span> Is Now</h1>
+                <p>Plug into the global mainframe infrastructure layer. Experience lossless synthetic network synchronization, high-frequency cybernetic tracking nodes, and zero-latency biological integrations.</p>
+                <div class="btn-wrapper">
+                    <a href="#contact" class="btn-cyber btn-primary">Initialize Link</a>
+                    <a href="#features" class="btn-cyber btn-secondary">System Specs</a>
+                </div>
+            </div>
+            <div class="hero-graphic">
+                <svg class="cyber-robot" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="100" cy="100" r="85" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="8 6" opacity="0.4"/>
+                    <circle cx="100" cy="100" r="75" stroke="#bd00ff" stroke-width="1" opacity="0.2"/>
+                    <path d="M60 75C60 60 140 60 140 75V115C140 135 60 135 60 115V75Z" fill="#060618" stroke="#00f0ff" stroke-width="3"/>
+                    <path d="M65 85H135V98H65V85Z" fill="#bd00ff" opacity="0.8">
+                        <animate attributeName="opacity" values="0.8;0.3;0.9;0.4;0.8" dur="4s" repeatCount="indefinite" />
+                    </path>
+                    <line x1="65" y1="91" x2="135" y2="91" stroke="#00f0ff" stroke-width="1.5"/>
+                    <path d="M45 100H60M140 100H155M100 35V50M100 140V155" stroke="#00f0ff" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="45" cy="100" r="3" fill="#bd00ff"/>
+                    <circle cx="155" cy="100" r="3" fill="#bd00ff"/>
+                    <path d="M85 125L100 140L115 125H85Z" fill="rgba(0, 240, 255, 0.2)" stroke="#00f0ff" stroke-width="1"/>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <section id="about" class="section-container">
+        <div class="section-header">
+            <h2>System Overview</h2>
+            <p>Deconstructing the next iteration of the global decentralized communication matrix framework.</p>
+        </div>
+        <div class="about-grid">
+            <div class="glass-card about-text">
+                <p>CYBER-X 2077 bridges the deep processing gaps between organic consciousness and synthetic super-intelligence engines. Engineered using specialized sub-atomic processors, the core interface grants smooth entry into localized data nodes.</p>
+                <p>By executing secure dark-routing frameworks alongside custom encryption filters, we completely decouple your identity matrices from corporate megastructure tracking algorithms.</p>
+            </div>
+            <div class="glass-card about-text">
+                <p>Whether you are configuring custom automation telemetry loops, mining localized ledger systems, or boosting processing speeds via decentralized arrays, our software framework handles data parsing smoothly.</p>
+                <p>Welcome to the sovereign layer. No central governance authorities, no tracking systems. Pure unrestricted throughput processing limits.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="section-container">
+        <div class="section-header">
+            <h2>Hardware Modules</h2>
+            <p>Uncompromising structural modules customized to withstand intense system usage workloads.</p>
+        </div>
+        <div class="features-grid">
+            <div class="glass-card feature-card">
+                <div class="feature-icon" style="color: var(--neon-blue);">?</div>
+                <h3>Hyper Drive</h3>
+                <p>Achieve unparalleled data throughput pipelines utilizing custom quantum routing pipelines.</p>
+            </div>
+            <div class="glass-card feature-card">
+                <div class="feature-icon" style="color: var(--neon-purple);">??</div>
+                <h3>Dark Crypt</h3>
+                <p>Military-tier multi-layered proxy filters keeping your identity safe across network protocols.</p>
+            </div>
+            <div class="glass-card feature-card">
+                <div class="feature-icon" style="color: #00ff66;">???</div>
+                <h3>Neural Link</h3>
+                <p>Direct low-latency bio-mechanical data synchronization built for high-stress processing states.</p>
+            </div>
+            <div class="glass-card feature-card">
+                <div class="feature-icon" style="color: #ff0055;">??</div>
+                <h3>Overclock</h3>
+                <p>Safely push tracking processors past stock parameters using adaptive cooling automation algorithms.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="stats" class="section-container">
+        <div class="glass-card stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" data-target="99.9">0</div>
+                <div class="stat-label">Uptime Sync (%)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="1420">0</div>
+                <div class="stat-label">Active Nodes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="800">0</div>
+                <div class="stat-label">Data Rate (PB/s)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="0">0</div>
+                <div class="stat-label">Latency Latencies</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section-container" style="margin-bottom: 60px;">
+        <div class="section-header">
+            <h2>Establish Interface</h2>
+            <p>Transmit an encrypted communication line directly into our dark routing communication array.</p>
+        </div>
+        <div class="contact-layout">
+            <div class="glass-card">
+                <form id="cyber-form" onsubmit="event.preventDefault(); alert('Handshake established. Connection Secure.');">
